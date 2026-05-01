@@ -1,0 +1,38 @@
+version : '3.9'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - rabbitmq_network
+
+
+  api:
+    build: 
+      context: ./API
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    networks:
+      - rabbitmq_network
+  
+  worker:
+    build: 
+      context: ./PushNotificationWorker
+      dockerfile: Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    networks:
+      - rabbitmq_network
+
+networks:
+  rabbitmq_network:

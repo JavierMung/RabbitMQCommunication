@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Hello World</h1>
+    <h3>We are learning RabbitMQ</h3>
+    <form id="notificationForm" style="margin-bottom: 20px;">
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <button type="submit">Subscribe</button>
+    </form>
+
+    <form id="sendForm">
+        <input type="email" id="emailToSend" placeholder="Enter your email" required>
+        <input type="text" id="message" placeholder="Enter your message" required>
+        <input type="text" id="title" placeholder="Enter your title" required>
+        <button type="submit">Send Notification</button>
+    </form>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+        import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging.js";
+        import { firebaseConfig } from "./firebaseConfig.js";
+
+        const app = initializeApp(firebaseConfig);
+        const messaging = getMessaging(app);
+
+        let registration = null;
+        if ('serviceWorker' in navigator) {
+            registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { type: 'module' });
+        }
+
+        // pedir permiso
+        const permission = await Notification.requestPermission();
+
+        const subscribe = async (event) => {
+            event.preventDefault();
+            console.log('Permiso de notificación:', permission);
+            const email = document.getElementById('email').value;
+            if (permission === "granted") {
+                const token = await getToken(messaging, {
+                    vapidKey: 'BBte5lntiZL9yk-03E4GsrVj6KrWGf7Z_PHLKZhpBNUhMc5vtY2nCzmVIXsKmXJAxzfXu25zRKi9tutnEVYHn18',
+                    serviceWorkerRegistration: registration
+                });
+
+                await fetch("/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ token, email: email })
+                });
+            }
+        };
+
+        const sendNotification = async (event) => {
+            event.preventDefault();
+            const email = document.getElementById('emailToSend').value;
+            const body = document.getElementById('message').value;
+            const title = document.getElementById('title').value;
+
+            await fetch("/send-notification", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email, body, title })            
+            });
+        };
+
+        // mensajes en foreground
+        // index.html - Manejar foreground
+        onMessage(messaging, (payload) => {
+            console.log("Mensaje recibido en foreground:", payload);
+
+            // Mostrar tú la notificación en foreground
+            new Notification(payload.notification.title, {
+                body: payload.notification.body,
+            });
+        });
+
+        document.getElementById('notificationForm').addEventListener('submit', subscribe);
+        document.getElementById('sendForm').addEventListener('submit', sendNotification);
+    </script>
+</body>         

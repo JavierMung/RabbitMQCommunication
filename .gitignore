@@ -1,0 +1,66 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+## .NET / Visual Studio
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+bak/
+[Bb]uild[Ll]og.*
+*.dll
+*.exe
+
+*/precompiled
+
+*/properties
+## Visual Studio files
+./vs
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+## NuGet
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nupkg
+**/packages/repositories.config
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## User secrets
+secrets.json
+
+## Firebase credentials
+**/firebase*.json
+**/serviceAccountKey.json
+
+## Rider / JetBrains
+.idea/
+*.sln.iml
+
+## VS Code
+.vscode/
+
+## OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+## Publish output
+publish/
+/.vs
+
+
+#Ignore node_modules
+*/node_modules
+/Web/AS
+/PushNotificationWorker/pruebarabbitmq-firebase-adminsdk-fbsvc-b2edefa842.json

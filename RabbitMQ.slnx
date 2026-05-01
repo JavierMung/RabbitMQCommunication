@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="API/API.csproj" Id="88e90bf3-6434-431c-9d9d-19f101b98a61" />
+  <Project Path="PushNotificationWorker/PushNotificationWorker.csproj" />
+</Solution>
